@@ -1,0 +1,27 @@
+FROM debian:bullseye-slim
+
+ENV MYSQL_ROOT_PASSWORD=root
+ENV MYSQL_DATABASE=testdb
+ENV MYSQL_USER=user
+ENV MYSQL_PASSWORD=password
+
+RUN apt-get update && \
+    apt-get install -y wget gnupg lsb-release && \
+    wget https://dev.mysql.com/get/mysql-apt-config_0.8.22-1_all.deb && \
+    dpkg -i mysql-apt-config_0.8.22-1_all.deb || true && \
+    apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y mysql-server && \
+    rm -rf /var/lib/apt/lists/* && \
+    rm mysql-apt-config_0.8.22-1_all.deb
+
+RUN mkdir -p /var/run/mysqld && \
+    chown -R mysql:mysql /var/run/mysqld && \
+    chown -R mysql:mysql /var/lib/mysql
+
+COPY mysql-init.sh /docker-entrypoint-initdb.d/
+RUN chmod +x /docker-entrypoint-initdb.d/mysql-init.sh
+
+EXPOSE 3306
+
+CMD ["mysqld", "--user=mysql"]
+
